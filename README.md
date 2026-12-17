@@ -16,7 +16,7 @@ A Windows application for the [YUNZII RT75 Pro]([https://www.yunzii.com/pages/ma
 
 ## What you need
 
-1. **The app.** Build it from this source (below) or download the release. It is portable: one file, `RT75 Pro Manager.exe`. Put it in a folder of your own, for example
+1. **The app.** Build it from this source (below) or download the release. It is portable: one file, `RT75 Pro Manager.exe`. Put it in a folder of your own choosing, for example
    in Documents, and start it there. It keeps everything in that folder. Needs the
    [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); Windows offers the link if it is missing.
 2. **YUNZII's firmware file**, for the custom firmware. Download YUNZII's updater "RT75PRO UPGRADE 251211" from
