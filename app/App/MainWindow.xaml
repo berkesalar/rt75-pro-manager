@@ -19,11 +19,19 @@
                     <Ellipse x:Name="StatusDot" Width="10" Height="10" Margin="0,0,10,0" VerticalAlignment="Center" />
                     <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
                 </DockPanel>
-                <DockPanel x:Name="RadioRow" Grid.Row="1" Margin="0,0,0,12" Visibility="Collapsed">
+                <StackPanel Grid.Row="1">
+                <DockPanel Margin="0,0,0,12">
+                    <TextBlock Text="Pictures per second" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Slider x:Name="RateSlider" Width="210" VerticalAlignment="Center" IsSnapToTickEnabled="True" TickFrequency="1" SmallChange="1" LargeChange="10" AutomationProperties.Name="Pictures per second" ValueChanged="RateSlider_ValueChanged" />
+                    <TextBlock x:Name="RateText" VerticalAlignment="Center" MinWidth="28" Margin="8,0,0,0" />
+                    <TextBlock x:Name="RateNote" Opacity="0.7" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0,0,0" />
+                </DockPanel>
+                <DockPanel x:Name="RadioRow" Margin="0,0,0,12" Visibility="Collapsed">
                     <TextBlock Text="Lighting by 2.4 GHz" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <ComboBox x:Name="RadioBox" MinWidth="210" VerticalAlignment="Center" AutomationProperties.Name="Lighting by 2.4 GHz" SelectionChanged="RadioBox_SelectionChanged" />
                     <TextBlock x:Name="RadioNote" Opacity="0.7" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0,0,0" />
                 </DockPanel>
+                </StackPanel>
                 <local:KeyboardPreview x:Name="Preview" Grid.Row="2" />
                 <Grid Grid.Row="3" Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>

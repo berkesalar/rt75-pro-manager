@@ -22,6 +22,8 @@ public partial class MainWindow : Window
     readonly DispatcherTimer linkTimer = new() { Interval = TimeSpan.FromSeconds(3) };
     readonly Stopwatch clock = Stopwatch.StartNew();
     readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    readonly DispatcherTimer rateTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    bool rateReady;
     bool filling, openRgbRuns, linked, looking;
     int ticks;
 
@@ -35,8 +37,8 @@ public partial class MainWindow : Window
 
     static readonly (RadioFormat? Format, string Name, string Meaning)[] RadioChoices =
     [
-        (RadioFormat.Full, "Full colours", "Fewer pictures per second."),
-        (RadioFormat.Fast, "Faster, coarser colours", "More pictures per second, but only 16 steps for red, green and blue."),
+        (RadioFormat.Full, "Full colours", $"At most {RadioPlayer.Most(RadioFormat.Full)} pictures per second."),
+        (RadioFormat.Fast, "Faster, coarser colours", $"At most {RadioPlayer.Most(RadioFormat.Fast)} pictures per second, but only 16 steps for red, green and blue."),
         (null, "Off", "The keyboard shows its own lighting on 2.4 GHz.")
     ];
 
@@ -47,6 +49,11 @@ public partial class MainWindow : Window
         RadioBox.ItemsSource = RadioChoices.Select(c => c.Name).ToList();
         radio.Format = switcher.Settings.RadioLighting;
         RadioBox.SelectedIndex = Array.FindIndex(RadioChoices, c => c.Format == radio.Format);
+        player.Rate = radio.Rate = switcher.Settings.PicturesPerSecond;
+        (RateSlider.Minimum, RateSlider.Maximum, RateSlider.Value) = (Player.Fewest, Player.Most, player.Rate);
+        rateReady = true;
+        RateNote.Text = $"From {Player.Fewest} to {Player.Most}: the keyboard cannot show more than {Player.Most}.";
+        rateTimer.Tick += (_, _) => { rateTimer.Stop(); switcher.Save(); };
         KeyboardSettingsPage.Store = store;
         KeyboardSettingsPage.Open = SocdGroupsPage.Open = SwitchSettingsPage.Open = KeyFunctionsPage.Open = link.Open;
         AutomaticPage.Switcher = switcher;
@@ -135,6 +142,11 @@ public partial class MainWindow : Window
         }
         if (saveTimer.IsEnabled)
             Save();
+        if (rateTimer.IsEnabled)
+        {
+            rateTimer.Stop();
+            switcher.Save();
+        }
         StopChoosing();
         if (!Quitting)
         {
@@ -254,6 +266,17 @@ public partial class MainWindow : Window
     {
         player.TakeControl();
         radio.TakeControl();
+    }
+
+    void RateSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        int rate = (int)Math.Round(RateSlider.Value);
+        RateText.Text = rate.ToString();
+        if (!rateReady || player.Rate == rate)
+            return;
+        player.Rate = radio.Rate = switcher.Settings.PicturesPerSecond = rate;
+        rateTimer.Stop();       // save once the slider has rested for a second
+        rateTimer.Start();
     }
 
     void RadioBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

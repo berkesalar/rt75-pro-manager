@@ -17,7 +17,7 @@ public sealed class RadioPlayer : IDisposable
     readonly Func<LinkInfo> link;
     readonly Thread thread;
     volatile bool stop, paused, take;
-    volatile int format;
+    volatile int format, rate = Player.Usual;
 
     /// <param name="latest">Fills in the picture to show.</param>
     /// <param name="receiver">Opens the receiver's settings interface; null if it is not there.</param>
@@ -40,11 +40,17 @@ public sealed class RadioPlayer : IDisposable
         set => format = value is { } f ? (int)f : NotWanted;
     }
 
+    /// <summary>Pictures per second asked for. By radio there are never more than Most for the format.</summary>
+    public int Rate { get => rate; set => rate = Math.Clamp(value, Player.Fewest, Player.Most); }
+
+    /// <summary>Seldom enough to leave the radio some time for key presses: each picture takes 3 or 2 packets, and a packet
+    /// to the keyboard and back takes about 15 ms (analysis/docs/wireless.md).</summary>
+    public static int Most(RadioFormat format) => format == RadioFormat.Full ? 30 : 40;
+
     /// <summary>Take the lights back after an effect was chosen on the keyboard.</summary>
     public void TakeControl() => take = true;
 
-    /// <summary>Seldom enough to leave the radio some time for key presses.</summary>
-    static TimeSpan Interval(int format) => TimeSpan.FromSeconds(1.0 / (format == (int)RadioFormat.Full ? 30 : 40));
+    TimeSpan Interval(int format) => TimeSpan.FromSeconds(1.0 / Math.Min(rate, Most((RadioFormat)format)));
 
     void Run()
     {

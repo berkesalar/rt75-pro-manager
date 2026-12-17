@@ -463,6 +463,14 @@ static class Program
             choice.SelectedIndex = 1;
             Wait(1500);
             Check("Version 5: the other format, and saved", ours.LastPage >= 0x10 && store.LoadSettings().RadioLighting == RadioFormat.Fast);
+            var pictures = Named<Slider>("RateSlider");
+            Check("Pictures per second: 60 at first, 10 to 74", pictures.Value == 60 && pictures.Minimum == 10 && pictures.Maximum == 74 && Named<TextBlock>("RateText").Text == "60");
+            pictures.Value = 20;
+            Wait(3000);
+            Check("Pictures per second: by radio too, and saved", Named<TextBlock>("RateText").Text == "20" && System.Text.RegularExpressions.Regex.Match(Status(), @"(\d+) pictures per second") is { Success: true } m && int.Parse(m.Groups[1].Value) is >= 15 and <= 21
+                && store.LoadSettings().PicturesPerSecond == 20, Status());
+            pictures.Value = 60;
+            Wait(1500);
             choice.SelectedIndex = 2;
             Wait(1200);
             Check("Version 5: off", !ours.Live && Status().Contains("shows its own lighting") && store.LoadSettings().RadioLighting is null);

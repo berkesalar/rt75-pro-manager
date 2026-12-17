@@ -12,10 +12,12 @@ public enum LinkState
     Away
 }
 
-/// <summary>Renders the layers 60 times a second on its own thread and streams them while a keyboard is there.</summary>
+/// <summary>Renders the layers on its own thread, as many times a second as asked, and streams them while a keyboard is there.</summary>
 public sealed class Player : IDisposable
 {
-    const int Rate = 60;
+    /// <summary>Pictures per second one can choose. Fewer than 10 would slow the effects down, because one step of them is at most 0.1 s.
+    /// More than 74 the keyboard cannot show: it needs 13.5 ms to draw a whole picture (analysis/docs/lighting.md).</summary>
+    public const int Fewest = 10, Most = 74, Usual = 60;
     static readonly TimeSpan Retry = TimeSpan.FromSeconds(2), Check = TimeSpan.FromSeconds(1);
 
     readonly LayerStack stack;
@@ -24,6 +26,7 @@ public sealed class Player : IDisposable
     readonly object latestLock = new();
     readonly Rgb[] latest = new Rgb[Keys.All.Length];
     volatile bool stop, paused, take, away;
+    volatile int rate = Usual;
 
     public Player(LayerStack stack, Func<IReportPipe?> open)
     {
@@ -40,6 +43,8 @@ public sealed class Player : IDisposable
     /// <summary>Whether the last keyboard found applies its polling rate to key presses.</summary>
     public bool PollingRateWorks { get; private set; }
     public bool Paused { get => paused; set => paused = value; }
+    /// <summary>Pictures per second, from Fewest to Most.</summary>
+    public int Rate { get => rate; set => rate = Math.Clamp(value, Fewest, Most); }
 
     /// <summary>Lets go of the keyboard completely. It did once State is Away.</summary>
     public bool Away { get => away; set => away = value; }
@@ -64,7 +69,7 @@ public sealed class Player : IDisposable
 
         while (!stop)
         {
-            next += TimeSpan.FromSeconds(1.0 / Rate);
+            next += TimeSpan.FromSeconds(1.0 / rate);
             if (clock.Elapsed - next > TimeSpan.FromMilliseconds(100))
                 next = clock.Elapsed;           // we were held up: do not rush to catch up
             else

@@ -24,6 +24,8 @@ public sealed class AppSettings
     public int? ReturnTo { get; set; }
     /// <summary>How the lighting travels by 2.4 GHz; null leaves the lights to the keyboard there.</summary>
     public RadioFormat? RadioLighting { get; set; } = RadioFormat.Full;
+    /// <summary>How many pictures of the lighting are sent each second.</summary>
+    public int PicturesPerSecond { get; set; } = Player.Usual;
 
     static readonly JsonSerializerOptions Format = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, false) } };
     public string Write() => JsonSerializer.Serialize(this, Format);

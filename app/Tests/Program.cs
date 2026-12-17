@@ -253,6 +253,16 @@ using (var player = new Player(stack, () => plugged))
     Thread.Sleep(4500);
     Check("finds it and streams about 60 pictures a second", player.State == LinkState.Streaming && player.PerSecond is >= 55 and <= 62, player.PerSecond);
     Check("shows the solid colour", first.Lights.All(c => c == first.Lights[0]) && first.Lights[0].B > 250);
+    player.Rate = 25;
+    Thread.Sleep(2200);
+    Check("follows a chosen rate", player.PerSecond is >= 23 and <= 26, player.PerSecond);
+    player.Rate = 500;
+    Thread.Sleep(2200);
+    Check("never more than the keyboard can show", player.Rate == Player.Most && player.PerSecond is >= 68 and <= 76, player.PerSecond);
+    player.Rate = 1;
+    Check("never fewer than 10", player.Rate == Player.Fewest);
+    player.Rate = Player.Usual;
+    Thread.Sleep(1200);
     first.Direct = false;
     Thread.Sleep(1300);
     Check("leaves an effect chosen with Fn alone", player.State == LinkState.KeyboardEffect && !first.Direct);
@@ -920,6 +930,10 @@ using (var settings = new KeyboardSettings(board))
         radio.Format = RadioFormat.Fast;
         Thread.Sleep(2500);
         Check("Radio lighting: the other format", radio.State == LinkState.Streaming && ours.LastPage >= 0x10 && ours.Fade == 10 && radio.PerSecond is > 5 and <= 41, radio.PerSecond);
+        radio.Rate = 15;
+        Thread.Sleep(2200);
+        Check("Radio lighting: a chosen rate below the most", radio.PerSecond is >= 12 and <= 16, radio.PerSecond);
+        radio.Rate = Player.Usual;
 
         // Others come first, also for long; afterwards the lights return by themselves.
         bool done = KeyboardSettings.Use(link.Open, k => k.ReadSwitches().Keys.Length).Wait(5000);
