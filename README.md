@@ -16,18 +16,15 @@ A Windows application for the [YUNZII RT75 Pro]([https://www.yunzii.com/pages/ma
 
 ## What you need
 
-1. **The app.** Build it from this source (below) or download the release. It is portable: one file, `RT75 Pro Manager.exe`. Put it in a folder of your own choosing, for example
-   in Documents, and start it there. It keeps everything in that folder. Needs the
-   [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); Windows offers the link if it is missing.
-2. **YUNZII's firmware file**, for the custom firmware. Download YUNZII's updater "RT75PRO UPGRADE 251211" from
-   [yunzii.com/pages/manuals](https://www.yunzii.com/pages/manuals) (RT75 PRO, "Update/Refresh Firmware"). Do not run it. In the app, open the
-   **Firmware** tab, click **Choose YUNZII's file...** and pick the zip file as downloaded. The app takes the firmware out of it, checks that it is
-   exactly the expected file, and makes the custom firmware from it. Then **Install the custom firmware, version 6...**
+### Release file
+If you opt for the release file you will need the following
 
-Without the custom firmware the app still changes every setting that YUNZII's firmware has. Lighting from the app, a working polling rate, SOCD
-groups and the battery level by cable need it.
+1. [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); You will be prompted to download it if it's missing.
+2. YUNZII's original firmware for this keyboard. Either obtain it yourself by reading the firmware off the keyboard or from YUNZII directly in [resources/x1](https://mega.nz/folder/bIcTnBBB#cKXn5n-eQbwsUVDg-Q_iUw/folder/nc0FzBSR).
 
-## Building from source
+### Building from source
+
+In addition to .NET 10 Desktop Runtime you will need Python and Git. Once obtained run the following commands in a terminal
 
 ```
 git clone https://github.com/berkesalar/rt75-pro-manager.git
@@ -35,15 +32,16 @@ cd rt75-pro-manager
 .\build.cmd
 ```
 
-Needs Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), nothing else. The app ends up in `build\`.
-`.\build.cmd test` runs the tests first. Neither touches a keyboard.
+The application ends up in `build\`.
+`.\build.cmd test` runs the tests first.
 
-## Why portable
+## Motivation
 
-The app keeps the user's layers, presets, profile copies and YUNZII's firmware file next to itself. An installed app in `Program Files` could not
-write there and would scatter them into other folders; a portable one is copied, backed up or removed as one folder. An installer would also need
-a tool of its own to build, while this builds with the .NET SDK alone. What an installer would add, starting with Windows, the app does itself
-(**Start with Windows** in its tray menu).
+YUNZII's soft- and firmware are quite limited and rudimentary. The hardware and build quality of this keyboard make it a great value, however its software suite and the pre-loaded firmware leave much to be desired. Analysis of the original firmware exposes a great plethora of problems:
+
+1. The reportrate over the wireless 2.4 GHz connection is at most 4 kHz. The web driver is quite misleading in this regard as it lists this at 8 KHz. The realised maximum reportrate might be even lower, this has not been tested. The polling rate over a wired connection is at most 8 KHz.
+2. Configuring a different polling rate does not change the actual polling rate of the device. The firmware currently presents the set pollingrate without altering the internal logic.
+3. 
 
 ## The repository
 
