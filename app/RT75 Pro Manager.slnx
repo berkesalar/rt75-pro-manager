@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Tools/">
+    <Project Path="Tools/FlashTest/FlashTest.csproj" />
+    <Project Path="Tools/KeyTiming/KeyTiming.csproj" />
+    <Project Path="Tools/Snapshots/Snapshots.csproj" />
+    <Project Path="Tools/WindowTest/WindowTest.csproj" />
+  </Folder>
+  <Project Path="App/App.csproj" />
+  <Project Path="Engine/Engine.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>

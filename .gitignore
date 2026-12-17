@@ -1,0 +1,21 @@
+# Firmware images and everything taken out of them contain YUNZII's own code: never in the repository.
+*.bin
+/analysis/rt75-firmware.asm
+/analysis/rt75-firmware-decompiled.c
+
+# Built programs, and a copy of the app with its user's files.
+bin/
+obj/
+/build/
+/app/RT75 Pro Manager/
+/app/Key timing test/
+
+# Local only: working notes, earlier experiments and old versions of the app.
+/notes/
+/archive/
+/OpenRGBEffectsPlugin-release_1.1/
+/OpenRGBEffectsPlugin-release_1.1.zip
+
+__pycache__/
+*.user
+.vs/
