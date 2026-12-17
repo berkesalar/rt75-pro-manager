@@ -1,22 +1,22 @@
 # RT75 Pro Manager
 
-A Windows app for the **YUNZII RT75 PRO** keyboard, and a custom firmware for it. Together they replace YUNZII's web driver and add what it does not offer:
+A Windows application for the [YUNZII RT75 Pro]([https://www.yunzii.com/pages/manuals](https://www.yunzii.com/collections/yunzii-rt-series/products/yunzii-rt75-pro-dual-8k-rapid-trigger-wireless-gaming-magnetic-keyboard)) keyboard, and a custom firmware for it. Serving as an alternative for YUNZII's web based driver and offering features which YUNZII doesn't:
 
-- Layered lighting effects that blend and react to key presses, by cable and by 2.4 GHz
-- A polling rate setting that really limits key presses (up to 8000 Hz by cable, 4000 Hz by 2.4 GHz)
-- SOCD groups of any size, per profile
-- Actuation point, rapid trigger, dead zones, switch types, live key depth, calibration
-- Key functions and shortcuts, also with Fn
-- Profiles: copying, copies on the PC, and switching by the program in front
-- Battery level and charging, also by 2.4 GHz
-- Installing the custom firmware, with a test and an automatic way back to YUNZII's
+- Layered RGB effects with blend modes and effects from [OpenRGB](https://openrgb.org/), both by cable and the 2.4 GHz transceiver
+- Repairing the option to set a rate limit to the polling/reporting rate, up to 8KHz by cable and 4KHz by the 2.4 GHz transceiver
+- Multiple Simultaneous Opposing Cardinal Direction (SOCD) groups of any size
+- Actuation point, rapid trigger, dead zones, switch types, live key depth, key calibration
+- Key functions and shortcuts
+- Profiles: copying, copies on the PC, and program based switching
+- Battery level and charging indicators, also by 2.4 GHz
+- Installing the custom firmware, restoration installer of the original firmware
 
-> **Unofficial, and at your own risk.** This project has nothing to do with YUNZII. Changing a keyboard's firmware can make it unusable.
-> It is made for one keyboard: the RT75 PRO, device 2865, firmware 0x0511. The app refuses to change the firmware of any other.
+> **Unofficial, and at your own risk.** This project and application are not endorsed by YUNZII and is setup independent from it. Altering a device's custom firmware runs the risk of bricking said device, be aware of the risks!
+> It is made for one keyboard: the RT75 PRO, device 2865, firmware 0x0511. This app refuses to flash the firmware of any other.
 
 ## What you need
 
-1. **The app.** Build it from this source (below). It is portable: one file, `RT75 Pro Manager.exe`. Put it in a folder of your own, for example
+1. **The app.** Build it from this source (below) or download the release. It is portable: one file, `RT75 Pro Manager.exe`. Put it in a folder of your own, for example
    in Documents, and start it there. It keeps everything in that folder. Needs the
    [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0); Windows offers the link if it is missing.
 2. **YUNZII's firmware file**, for the custom firmware. Download YUNZII's updater "RT75PRO UPGRADE 251211" from
