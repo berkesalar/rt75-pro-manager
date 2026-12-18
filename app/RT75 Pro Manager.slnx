@@ -6,6 +6,7 @@
     <Project Path="Tools/WindowTest/WindowTest.csproj" />
   </Folder>
   <Project Path="App/App.csproj" />
+  <Project Path="Linux/Linux.csproj" />
   <Project Path="Engine/Engine.csproj" />
   <Project Path="Tests/Tests.csproj" />
 </Solution>

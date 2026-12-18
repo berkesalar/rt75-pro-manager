@@ -1,0 +1,12 @@
+# RT75 PRO Manager: lets the user who is logged in at this computer use the YUNZII RT75 PRO, without root.
+#
+#   USB 3151:5030  the keyboard by cable
+#   USB 3151:5038  its 2.4 GHz receiver
+#   USB 3151:502a  the keyboard in update mode, while firmware is written
+#
+# hidraw: lighting, settings and firmware. input: the key presses, so that effects such as Ripple react to them.
+# Install:  sudo cp 70-rt75-pro.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# Then unplug the keyboard and the receiver and plug them in again.
+
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="5030|5038|502a", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="5030|5038", TAG+="uaccess"
