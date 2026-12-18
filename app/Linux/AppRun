@@ -1,0 +1,4 @@
+#!/bin/sh
+# Starts the app inside the AppImage. $APPIMAGE (set by the AppImage runtime) is where the AppImage file itself is.
+here="$(dirname "$(readlink -f "$0")")"
+exec "$here/usr/bin/rt75-pro-manager" "$@"

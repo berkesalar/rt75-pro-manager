@@ -7,6 +7,7 @@
 bin/
 obj/
 /build/
+/build-linux/
 /app/RT75 Pro Manager/
 /app/Key timing test/
 

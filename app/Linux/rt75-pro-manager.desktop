@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=RT75 Pro Manager
+Comment=Lighting and settings of the YUNZII RT75 PRO keyboard
+Exec=rt75-pro-manager
+Icon=rt75-pro-manager
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=keyboard;RGB;lighting;YUNZII;RT75;

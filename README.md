@@ -1,6 +1,6 @@
 # RT75 Pro Manager
 
-A Windows application for the [YUNZII RT75 Pro]([https://www.yunzii.com/pages/manuals](https://www.yunzii.com/collections/yunzii-rt-series/products/yunzii-rt75-pro-dual-8k-rapid-trigger-wireless-gaming-magnetic-keyboard)) keyboard, and a custom firmware for it. Serving as an alternative for YUNZII's web based driver and offering features which YUNZII doesn't:
+A Windows and Linux application for the [YUNZII RT75 Pro]([https://www.yunzii.com/pages/manuals](https://www.yunzii.com/collections/yunzii-rt-series/products/yunzii-rt75-pro-dual-8k-rapid-trigger-wireless-gaming-magnetic-keyboard)) keyboard, and a custom firmware for it. Serving as an alternative for YUNZII's web based driver and offering features which YUNZII doesn't:
 
 - Layered RGB effects with blend modes and effects from [OpenRGB](https://openrgb.org/), both by cable and the 2.4 GHz transceiver
 - Repairing the option to set a rate limit to the polling/reporting rate, up to 8KHz by cable and 4KHz by the 2.4 GHz transceiver
@@ -34,6 +34,41 @@ cd rt75-pro-manager
 
 The application ends up in `build\`.
 `.\build.cmd test` runs the tests first.
+
+## Linux
+
+The Linux version has the same tabs and does the same, with a window made with [Avalonia](https://avaloniaui.net/) instead of WPF. It is an AppImage: one file that brings its own .NET and runs on any distribution with a desktop. Make it executable and start it, or double-click it.
+
+### Building
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (on Arch: `pacman -S dotnet-sdk`), Git and curl:
+
+```
+git clone https://github.com/berkesalar/rt75-pro-manager.git
+cd rt75-pro-manager
+./build.sh
+```
+
+The AppImage ends up in `build-linux/`, as `RT75_Pro_Manager-x86_64.AppImage` (or `-aarch64` on ARM). `./build.sh test` runs the tests first. The first build downloads [appimagetool](https://github.com/AppImage/appimagetool) and the AppImage runtime at fixed versions, checks their SHA-256, and keeps them in `~/.cache/rt75-pro-manager-build`.
+
+### Allowing the app to use the keyboard
+
+Linux lets only root talk to USB devices directly. The udev rule `app/Linux/70-rt75-pro.rules` gives the user who is logged in access to the RT75 PRO, its 2.4 GHz receiver and its update mode, and nothing else. Install it once:
+
+```
+sudo cp app/Linux/70-rt75-pro.rules /etc/udev/rules.d/
+sudo udevadm control --reload && sudo udevadm trigger
+```
+
+Then unplug the keyboard and the receiver, and plug them in again. The rule also lets the app read the RT75's key presses, which effects such as Ripple react to. Any program you run can then read them too, as on Windows.
+
+### Differences from Windows
+
+- **Files**: in `~/.local/share/rt75-pro-manager`, as an AppImage cannot write inside itself.
+- **Start with the desktop**: a file in `~/.config/autostart`.
+- **Automatic switching**: Linux has no single way to tell which window is in front. It works with X11, and on KDE Plasma (with Wayland too), where the app loads a small KWin script while it runs. Other Wayland desktops, such as GNOME, do not tell, so there it cannot work. Programs are known by their file name: `firefox`, or `game.exe` for Windows games under Wine, Proton or Steam.
+- **Calibration**: while keys are pressed for it, the RT75's keys are kept from the desktop as long as the app's window is in front, as on Windows.
+- **The tray icon** needs a desktop with a system tray (StatusNotifierItem), as KDE Plasma has. GNOME needs the AppIndicator extension.
 
 ## Motivation
 

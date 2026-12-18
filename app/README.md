@@ -1,11 +1,12 @@
 # RT75 Pro Manager: the app
 
-C#, .NET 10, WPF, no NuGet packages. Open `RT75 Pro Manager.slnx`, or run `../build.cmd`.
+C#, .NET 10. The Windows app is WPF without NuGet packages: open `RT75 Pro Manager.slnx`, or run `../build.cmd`. The Linux app is Avalonia: `../build.sh`.
 
 | Folder | What it is |
 |---|---|
 | `Engine/` | Keys, colours, effects, layers, and everything that talks to the keyboard. No window code |
 | `App/` | The window: one file per tab, the preview, the tray icon, listening to the RT75's key presses (Raw Input) |
+| `Linux/` | The same window for Linux, in Avalonia, file for file like `App/`: a change to a tab belongs in both. Key presses from evdev, the program in front from X11 or a KWin script, the udev rule `70-rt75-pro.rules`, and `AppRun`, the menu entry and the icon that `../build.sh` puts into the AppImage |
 | `Tests/` | `dotnet run --project Tests -c Release`, about 3 minutes. Pretend keyboards that copy the firmware's oddities and refuse anything wrong |
 | `Tools/WindowTest` | Works every control of the real window off screen, with pretend keyboards: `dotnet run --project Tools/WindowTest -c Release -- <folder for screenshots>`. Needs YUNZII's image in the repository's folder for the Firmware tab |
 | `Tools/Snapshots` | Pictures of every effect |
@@ -33,6 +34,7 @@ Player thread, 60 times a second: LayerStack.Render -> 81 colours -> LiveColours
 | `Engine/Switches.cs`, `Socd.cs`, `KeyMap.cs`, `Calibration.cs`, `KeyboardBackup.cs` | Switch settings, SOCD groups, key functions, calibration, profiles in files |
 | `Engine/LinkWatch.cs`, `KeyboardStatus.cs` | Which connection there is, the battery and charging |
 | `Engine/Firmware.cs`, `CustomFirmware.cs`, `Flasher.cs`, `WindowsUsb.cs` | YUNZII's file, the custom firmware made from it, and installing |
+| `Engine/LinuxHid.cs` | The same pipes on Linux, through /dev/hidraw. Describes every HID collection the way Windows does, so both find the keyboard by the same rules |
 | `Engine/CustomFirmware.json` | Our compiled firmware code, written by `../firmware/build.py`. Not edited by hand |
 | `Engine/AutoSwitch.cs`, `App/AutoSwitcher.cs` | Profile and lighting by the program in front |
 | `Engine/LayerStore.cs`, `PresetFile.cs` | The files next to the app |

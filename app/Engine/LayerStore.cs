@@ -68,11 +68,14 @@ public sealed class LayerStore(string folder)
     static IReadOnlyList<string> Names(string folder) => !Directory.Exists(folder) ? [] :
         [.. Directory.GetFiles(folder, "*.json").Select(f => Path.GetFileNameWithoutExtension(f)).Order(StringComparer.CurrentCultureIgnoreCase)];
 
+    /// <summary>What Windows forbids in file names. Linux would take most of it, but then the files could not go to Windows.</summary>
+    static readonly char[] Forbidden = [.. "\\/:*?\"<>|", .. Enumerable.Range(0, 32).Select(c => (char)c)];
+
     /// <summary>Why a name cannot be used, or null if it can.</summary>
     public static string? NameProblem(string name) =>
         name.Trim().Length == 0 ? "Type a name first."
         : name.Trim().Length > 60 ? "That name is too long."
-        : name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ? "A name cannot contain \\ / : * ? \" < > |"
+        : name.IndexOfAny(Forbidden) >= 0 ? "A name cannot contain \\ / : * ? \" < > |"
         : name.Trim().EndsWith('.') ? "A name cannot end with a dot."
         : null;
 
@@ -97,8 +100,15 @@ public sealed class LayerStore(string folder)
 
     string PresetPath(string name) => PathOf(Presets, name);
 
-    static string PathOf(string folder, string name) => NameProblem(name) is { } problem
-        ? throw new ArgumentException(problem) : Path.Combine(folder, name.Trim() + ".json");
+    static string PathOf(string folder, string name)
+    {
+        if (NameProblem(name) is { } problem)
+            throw new ArgumentException(problem);
+        string file = name.Trim() + ".json";
+        // Names count regardless of case, as on Windows, also where the file system tells them apart (Linux).
+        return (Directory.Exists(folder) ? Directory.GetFiles(folder, "*.json").FirstOrDefault(f => string.Equals(Path.GetFileName(f), file, StringComparison.OrdinalIgnoreCase)) : null)
+            ?? Path.Combine(folder, file);
+    }
 
     // ---- Settings of the keyboard ----
 
