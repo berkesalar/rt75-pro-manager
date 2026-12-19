@@ -20,3 +20,8 @@ obj/
 __pycache__/
 *.user
 .vs/
+/packaging/aur/*/src/
+/packaging/aur/*/pkg/
+/packaging/aur/*/*.pkg.tar.*
+/packaging/aur/*/*.tar.gz
+/packaging/aur/rt75-pro-manager-git/rt75-pro-manager/

@@ -39,6 +39,10 @@ The application ends up in `build\`.
 
 The Linux version has the same tabs and does the same, with a window made with [Avalonia](https://avaloniaui.net/) instead of WPF. It is an AppImage: one file that brings its own .NET and runs on any distribution with a desktop. Make it executable and start it, or double-click it.
 
+### Arch Linux
+
+On Arch and distributions based on it (CachyOS, EndeavourOS, Manjaro), install it from the AUR, for example with `yay -S rt75-pro-manager` (or `rt75-pro-manager-git` for the newest source). The package uses the system's .NET and installs the udev rule below by itself, so the app can use the keyboard right away. It starts from the application menu; its files are in `~/.local/share/rt75-pro-manager`.
+
 ### Building
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (on Arch: `pacman -S dotnet-sdk`), Git and curl:
@@ -64,7 +68,7 @@ Then unplug the keyboard and the receiver, and plug them in again. The rule also
 
 ### Differences from Windows
 
-- **Files**: in `~/.local/share/rt75-pro-manager`, as an AppImage cannot write inside itself.
+- **Files**: in `~/.local/share/rt75-pro-manager`, as an AppImage or a package cannot write where the program is.
 - **Start with the desktop**: a file in `~/.config/autostart`.
 - **Automatic switching**: Linux has no single way to tell which window is in front. It works with X11, and on KDE Plasma (with Wayland too), where the app loads a small KWin script while it runs. Other Wayland desktops, such as GNOME, do not tell, so there it cannot work. Programs are known by their file name: `firefox`, or `game.exe` for Windows games under Wine, Proton or Steam.
 - **Calibration**: while keys are pressed for it, the RT75's keys are kept from the desktop as long as the app's window is in front, as on Windows.
@@ -88,6 +92,7 @@ The custom firmware resolves the second issue, the application resolves the four
 | [app/](app/README.md) | The app, its tests and tools (C#) |
 | [firmware/](firmware/README.md) | The custom firmware: source, build script, command-line installer |
 | [analysis/](analysis/README.md) | How YUNZII's firmware and USB commands work, and the emulator tests |
+| [packaging/aur/](packaging/aur/README.md) | The Arch Linux packages for the AUR |
 
 ## Acknowledgement
 

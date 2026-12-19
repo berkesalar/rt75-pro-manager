@@ -1,0 +1,27 @@
+pkgbase = rt75-pro-manager
+	pkgdesc = Lighting, settings and firmware of the YUNZII RT75 PRO keyboard
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/berkesalar/rt75-pro-manager
+	arch = x86_64
+	arch = aarch64
+	license = GPL-2.0-or-later
+	makedepends = dotnet-sdk-10.0
+	depends = dotnet-runtime-10.0
+	depends = fontconfig
+	depends = libx11
+	depends = libxcursor
+	depends = libxext
+	depends = libxi
+	depends = libxrandr
+	depends = libice
+	depends = libsm
+	depends = hicolor-icon-theme
+	optdepends = libnotify: desktop notifications
+	optdepends = systemd: keeps the computer awake while firmware is written
+	options = !strip
+	options = !debug
+	source = rt75-pro-manager-1.0.0.tar.gz::https://github.com/berkesalar/rt75-pro-manager/archive/refs/tags/v1.0.0.tar.gz
+	sha256sums = SKIP
+
+pkgname = rt75-pro-manager

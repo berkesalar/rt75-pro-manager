@@ -1,0 +1,57 @@
+# Maintainer: Berke Salar <berkesalar@hotmail.com>
+#
+# Builds the Linux version from the newest source on GitHub (the default branch). It uses the system's .NET 10, the udev rule gives the
+# person at the computer access to the keyboard, and pacman's udev hook applies the rule right away.
+pkgname=rt75-pro-manager-git
+_name=rt75-pro-manager
+pkgver=r7.7f6f4bd
+pkgrel=1
+pkgdesc='Lighting, settings and firmware of the YUNZII RT75 PRO keyboard (newest source)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/berkesalar/rt75-pro-manager'
+license=('GPL-2.0-or-later')
+depends=('dotnet-runtime-10.0' 'fontconfig' 'libx11' 'libxcursor' 'libxext' 'libxi' 'libxrandr' 'libice' 'libsm' 'hicolor-icon-theme')
+makedepends=('dotnet-sdk-10.0' 'git')
+optdepends=('libnotify: desktop notifications'
+            'systemd: keeps the computer awake while firmware is written')
+provides=("$_name")
+conflicts=("$_name")
+options=('!strip' '!debug')
+source=("$_name::git+$url.git")
+sha256sums=('SKIP')
+
+_rid() {
+  case "$CARCH" in
+    x86_64) echo linux-x64 ;;
+    aarch64) echo linux-arm64 ;;
+  esac
+}
+
+pkgver() {
+  cd "$_name"
+  printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd "$_name"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_CLI_HOME="$srcdir" NUGET_PACKAGES="$srcdir/nuget"
+  dotnet restore app/Linux/Linux.csproj -r "$(_rid)"
+}
+
+build() {
+  cd "$_name"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_CLI_HOME="$srcdir" NUGET_PACKAGES="$srcdir/nuget"
+  # Uses the system's .NET instead of bringing its own. Warnings stay warnings: a newer SDK may know new ones.
+  dotnet publish app/Linux/Linux.csproj -c Release -r "$(_rid)" --self-contained false --no-restore \
+    -p:TreatWarningsAsErrors=false -o "$srcdir/out"
+}
+
+package() {
+  cd "$_name"
+  install -d "$pkgdir/usr/lib/$_name" "$pkgdir/usr/bin"
+  cp -a "$srcdir/out/." "$pkgdir/usr/lib/$_name/"
+  ln -s "/usr/lib/$_name/$_name" "$pkgdir/usr/bin/$_name"
+  install -Dm644 app/Linux/70-rt75-pro.rules -t "$pkgdir/usr/lib/udev/rules.d/"
+  install -Dm644 app/Linux/$_name.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 app/Linux/$_name.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps/"
+}
