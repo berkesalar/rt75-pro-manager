@@ -1,14 +1,45 @@
 #!/bin/sh
-# Builds RT75 Pro Manager for Linux from this source, as an AppImage:
-#   ./build.sh         the app, into the folder "build-linux"
-#   ./build.sh test    the tests first (a few minutes), then the app
-# Needs the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0 (or your distribution's dotnet-sdk package), and curl.
-# The AppImage brings its own .NET, so the computer it runs on does not need .NET.
+# Builds RT75 Pro Manager for Linux from this source, into the folder "build-linux":
+#   ./build.sh           an AppImage, which brings its own .NET, so the computer it runs on does not need .NET
+#   ./build.sh test      the tests first (a few minutes), then the AppImage
+#   ./build.sh arch      an Arch Linux package, made with makepkg from this folder as it is (uncommitted changes included).
+#                        It uses the system's .NET and installs the udev rule. Anything after "arch" goes to makepkg, e.g. -si.
+# Needs the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0 (on Arch: dotnet-sdk-10.0); for the AppImage also curl.
 #
 # The first time, it downloads appimagetool and the AppImage runtime from github.com/AppImage, at fixed versions, and checks them against the
 # checksums below before using them. They are kept in ~/.cache/rt75-pro-manager-build.
 set -e
 cd "$(dirname "$0")"
+if [ "$1" = "arch" ]; then
+    shift
+    command -v makepkg >/dev/null 2>&1 || { echo "makepkg is needed, which Arch Linux and distributions based on it have."; exit 1; }
+    # The version: the last release tag and the commits since (1.0.0.r3.gabc1234), else the commits so far (r7.abc1234), else the PKGBUILD's.
+    if version=$(git describe --tags --long --match 'v[0-9]*' 2>/dev/null); then
+        version=$(echo "${version#v}" | sed 's/-\([0-9]*\)-/.r\1./')
+    elif count=$(git rev-list --count HEAD 2>/dev/null); then
+        version="r$count.$(git rev-parse --short=7 HEAD)"
+    else
+        version=$(sed -n 's/^pkgver=//p' packaging/aur/rt75-pro-manager/PKGBUILD)
+    fi
+    # The release's PKGBUILD, with this folder as its source instead of the release on GitHub.
+    work="$PWD/build-linux/arch"
+    rm -rf "$work"
+    mkdir -p "$work"
+    tar -czf "$work/rt75-pro-manager-$version.tar.gz" --exclude=bin --exclude=obj --transform "s|^|rt75-pro-manager-$version/|" app LICENSE
+    sed -e "s|^pkgver=.*|pkgver=$version|" -e "s|^pkgrel=.*|pkgrel=1|" \
+        -e "s|^source=.*|source=(\"rt75-pro-manager-$version.tar.gz\")|" -e "s|^sha256sums=.*|sha256sums=('SKIP')|" \
+        packaging/aur/rt75-pro-manager/PKGBUILD > "$work/PKGBUILD"
+    export PKGDEST="$PWD/build-linux" SRCDEST="$work" BUILDDIR="$work"
+    # makepkg itself checks for the .NET SDK (dotnet-sdk-10.0); with -s it installs it.
+    (cd "$work" && makepkg -f "$@")
+    package=$(cd "$work" && makepkg --packagelist)
+    rm -rf "$work"
+    echo
+    echo "Done: ${package#"$PWD/"}"
+    echo "Install it with: sudo pacman -U ${package#"$PWD/"}"
+    exit 0
+fi
+
 command -v dotnet >/dev/null 2>&1 || { echo "The .NET 10 SDK is needed: https://dotnet.microsoft.com/download/dotnet/10.0"; exit 1; }
 command -v curl >/dev/null 2>&1 || { echo "curl is needed."; exit 1; }
 

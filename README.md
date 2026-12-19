@@ -37,27 +37,41 @@ The application ends up in `build\`.
 
 ## Linux
 
-The Linux version has the same tabs and does the same, with a window made with [Avalonia](https://avaloniaui.net/) instead of WPF. It is an AppImage: one file that brings its own .NET and runs on any distribution with a desktop. Make it executable and start it, or double-click it.
+The Linux version has the same tabs and does the same, with a window made with [Avalonia](https://avaloniaui.net/) instead of WPF. It comes in two forms:
+
+- **AppImage**, for any distribution with a desktop: one file that brings its own .NET. Make it executable and start it, or double-click it. The keyboard needs the udev rule [below](#allowing-the-app-to-use-the-keyboard), once.
+- **Arch Linux package**, for Arch and distributions based on it (CachyOS, EndeavourOS, Manjaro). It uses the system's .NET (`dotnet-runtime-10.0`), and installs the udev rule, the menu entry and the `rt75-pro-manager` command by itself.
 
 ### Arch Linux
 
-On Arch and distributions based on it (CachyOS, EndeavourOS, Manjaro), install it from the AUR, for example with `yay -S rt75-pro-manager` (or `rt75-pro-manager-git` for the newest source). The package uses the system's .NET and installs the udev rule below by itself, so the app can use the keyboard right away. It starts from the application menu; its files are in `~/.local/share/rt75-pro-manager`.
+Download the `.pkg.tar.zst` file from the [Releases](https://github.com/berkesalar/rt75-pro-manager/releases) page and install it:
+
+```
+sudo pacman -U rt75-pro-manager-*-x86_64.pkg.tar.zst
+```
+
+Or build it from source, see [Building](#building) below. An AUR package will follow once the AUR accepts new maintainer accounts again; its files are ready in [packaging/aur/](packaging/aur/README.md).
 
 ### Building
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (on Arch: `pacman -S dotnet-sdk`), Git and curl:
+You need Git and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). On Arch: `sudo pacman -S git dotnet-sdk-10.0`. On other distributions, their `dotnet-sdk-10.0` package or Microsoft's installer. Then:
 
 ```
 git clone https://github.com/berkesalar/rt75-pro-manager.git
 cd rt75-pro-manager
-./build.sh
+./build.sh          # the AppImage
+./build.sh arch     # or, on Arch: the package
 ```
 
-The AppImage ends up in `build-linux/`, as `RT75_Pro_Manager-x86_64.AppImage` (or `-aarch64` on ARM). `./build.sh test` runs the tests first. The first build downloads [appimagetool](https://github.com/AppImage/appimagetool) and the AppImage runtime at fixed versions, checks their SHA-256, and keeps them in `~/.cache/rt75-pro-manager-build`.
+Both end up in `build-linux/`:
+
+- `./build.sh` makes `RT75_Pro_Manager-x86_64.AppImage` (or `-aarch64` on ARM). It also needs curl: the first build downloads [appimagetool](https://github.com/AppImage/appimagetool) and the AppImage runtime at fixed versions, checks their SHA-256, and keeps them in `~/.cache/rt75-pro-manager-build`.
+- `./build.sh arch` makes `rt75-pro-manager-<version>-x86_64.pkg.tar.zst` with `makepkg`, from the folder as it is, changes you have not committed included. Install it with `sudo pacman -U build-linux/rt75-pro-manager-*.pkg.tar.zst`. Anything after `arch` goes to makepkg: `./build.sh arch -si` builds and installs in one go.
+- `./build.sh test` runs the tests first, then makes the AppImage.
 
 ### Allowing the app to use the keyboard
 
-Linux lets only root talk to USB devices directly. The udev rule `app/Linux/70-rt75-pro.rules` gives the user who is logged in access to the RT75 PRO, its 2.4 GHz receiver and its update mode, and nothing else. Install it once:
+Linux lets only root talk to USB devices directly. The udev rule `app/Linux/70-rt75-pro.rules` gives the user who is logged in access to the RT75 PRO, its 2.4 GHz receiver and its update mode, and nothing else. The Arch package installs it by itself; for the AppImage, install it once:
 
 ```
 sudo cp app/Linux/70-rt75-pro.rules /etc/udev/rules.d/

@@ -18,18 +18,22 @@ Both build the app in `app/Linux` against the system's .NET 10 (`dotnet-runtime-
 
 ## Trying a package locally
 
+`./build.sh arch` (at the top of the repository) builds the same package as `rt75-pro-manager`, but from the folder as it is instead of a release, into `build-linux/`. That is also the file to attach to a GitHub release, for `pacman -U`.
+
+To try the PKGBUILDs themselves as the AUR would run them, with what is on GitHub:
+
 ```
 cd packaging/aur/rt75-pro-manager-git
 makepkg -si
 ```
 
-`-git` builds what is on GitHub. To build local, unpushed work instead, change its `source` to `"$_name::git+file:///path/to/rt75-pro-manager#branch=<branch>"` for that build only.
-
 ## Publishing a release
+
+As of December 2026 the AUR does not take new accounts ("New account registration is temporarily closed"), so steps 4 and on wait until it does. Until then, attach the package from `./build.sh arch` to the GitHub release.
 
 1. Raise `pkgver` in `rt75-pro-manager/PKGBUILD`, set `pkgrel=1`, commit, then tag and push: `git tag v<pkgver> && git push origin v<pkgver>`.
 2. In `rt75-pro-manager/`, run `updpkgsums` (from `pacman-contrib`), which replaces `SKIP` with the tarball's real checksum, then `makepkg --printsrcinfo > .SRCINFO`.
-3. Build it once with `makepkg -f`, and check it with `namcap *.pkg.tar.zst` if you have it.
+3. Build it once with `makepkg -f`, and check it with `namcap *.pkg.tar.zst` if you have it. Commit the new `PKGBUILD` and `.SRCINFO` to this repository.
 4. Copy `PKGBUILD` and `.SRCINFO` into the AUR repository and push:
 
 ```
