@@ -15,7 +15,7 @@ optdepends=('libnotify: desktop notifications'
             'systemd: keeps the computer awake while firmware is written')
 options=('!strip' '!debug')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('0f3a780ef1042f2b6e167f1b86b31ec0457ade6d8fbc6b45e6ae4a7cda1fd7f7')
 
 _rid() {
   case "$CARCH" in

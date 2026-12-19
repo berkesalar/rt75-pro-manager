@@ -22,6 +22,6 @@ pkgbase = rt75-pro-manager
 	options = !strip
 	options = !debug
 	source = rt75-pro-manager-1.0.0.tar.gz::https://github.com/berkesalar/rt75-pro-manager/archive/refs/tags/v1.0.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 0f3a780ef1042f2b6e167f1b86b31ec0457ade6d8fbc6b45e6ae4a7cda1fd7f7
 
 pkgname = rt75-pro-manager
